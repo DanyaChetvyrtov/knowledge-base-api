@@ -1,3 +1,38 @@
 spring:
   application:
     name: projects
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qcwind/qwen2.5-7B-instruct-Q4_K_M:latest
+          temperature: 0.3
+          num-predict: 512
+      embedding:
+        options:
+          model: qwen3-embedding:4b
+
+    vectorstore:
+      qdrant:
+        host: localhost
+        port: 6334
+        collection-name: company-knowledge-base
+        initialize-schema: true
+
+app:
+  document:
+    upload:
+      max-size: 20MB
+      allowed-media-types:
+        - application/pdf
+        - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+        - application/xhtml+xml
+        - text/html
+        - text/plain

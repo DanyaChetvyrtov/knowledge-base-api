@@ -1,0 +1,5 @@
+spring:
+  ai:
+    vectorstore:
+      qdrant:
+        initialize-schema: false
