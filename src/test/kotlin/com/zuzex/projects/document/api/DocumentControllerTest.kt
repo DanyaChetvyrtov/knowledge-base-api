@@ -44,7 +44,7 @@ class DocumentControllerTest {
 
         mockMvc
             .perform(
-                multipart("/api/v1/documents/parse")
+                multipart("/api/v1/documents")
                     .file(file),
             )
             .andExpect(status().isOk)
@@ -63,7 +63,7 @@ class DocumentControllerTest {
 
         mockMvc
             .perform(
-                multipart("/api/v1/documents/parse")
+                multipart("/api/v1/documents")
                     .file(file),
             )
             .andExpect(status().isBadRequest)
@@ -81,7 +81,7 @@ class DocumentControllerTest {
 
         mockMvc
             .perform(
-                multipart("/api/v1/documents/parse")
+                multipart("/api/v1/documents")
                     .file(file),
             )
             .andExpect(status().isUnsupportedMediaType)

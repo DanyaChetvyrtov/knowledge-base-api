@@ -40,6 +40,9 @@ dependencies {
 
     // tools
     implementation("org.apache.opennlp:opennlp-tools:2.5.11")
+    implementation("org.apache.opennlp:opennlp-models-langdetect:1.3.0")
+    implementation("org.apache.opennlp:opennlp-models-sentdetect-en:1.3.0")
+    implementation("org.apache.opennlp:opennlp-models-sentdetect-ru:1.3.0")
 
     // tests
     testImplementation("org.springframework.boot:spring-boot-starter-test")

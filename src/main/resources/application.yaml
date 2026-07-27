@@ -36,3 +36,7 @@ app:
         - application/xhtml+xml
         - text/html
         - text/plain
+
+    chunking:
+      max-tokens: 500
+      overlap-tokens: 50
