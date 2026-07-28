@@ -156,13 +156,16 @@ class RecursiveDocumentChunkerTest {
     fun `should use fragment language for large mixed-language sections`() {
         val russianText =
             """
-                Это достаточно длинный русский фрагмент документа.
-                Он содержит несколько предложений для корректного определения языка.
-            """
+            Это достаточно длинный русский фрагмент документа.
+            Он содержит несколько предложений для корректного определения языка.
+            """.trimIndent()
+
         val englishText =
             """
-                This is a sufficiently long English section of the document. It contains multiple sentences for reliable language detection.
-            """
+            This is a sufficiently long English section of the document.
+            It contains multiple sentences for reliable language detection.
+            """.trimIndent()
+
         val detectedSentenceLanguages = mutableListOf<DocumentLanguage>()
         val languageDetector =
             DocumentLanguageDetector { text ->
