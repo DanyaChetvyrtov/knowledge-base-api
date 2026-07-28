@@ -4,6 +4,8 @@ spring:
 
 app:
   document:
+    extraction:
+      max-content-length-in-characters: ${DOCUMENT_MAX_EXTRACTED_CHARACTERS:10000000}
     chunking:
       max-segment-size-in-characters: 2000
       max-overlap-size-in-characters: 200

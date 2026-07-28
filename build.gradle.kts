@@ -28,6 +28,10 @@ dependencies {
     implementation("dev.langchain4j:langchain4j-ollama:1.18.0")
     implementation("dev.langchain4j:langchain4j-qdrant:1.18.0-beta28")
 
+    // document parsing
+    implementation("org.apache.tika:tika-core:3.3.2")
+    implementation("org.apache.tika:tika-parsers-standard-package:3.3.2")
+
     // kotlin specific
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
