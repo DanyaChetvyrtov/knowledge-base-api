@@ -25,6 +25,8 @@ dependencies {
 
     // AI
     implementation("dev.langchain4j:langchain4j:1.18.0")
+    implementation("dev.langchain4j:langchain4j-ollama:1.18.0")
+    implementation("dev.langchain4j:langchain4j-qdrant:1.18.0-beta28")
 
     // kotlin specific
     implementation("org.jetbrains.kotlin:kotlin-reflect")

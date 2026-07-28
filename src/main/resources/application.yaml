@@ -7,3 +7,16 @@ app:
     chunking:
       max-segment-size-in-characters: 2000
       max-overlap-size-in-characters: 200
+    indexing:
+      batch-size: ${DOCUMENT_INDEXING_BATCH_SIZE:64}
+  ai:
+    embedding:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model-name: ${OLLAMA_EMBEDDING_MODEL:bge-m3}
+      timeout: ${OLLAMA_EMBEDDING_TIMEOUT:60s}
+    qdrant:
+      host: ${QDRANT_HOST:localhost}
+      port: ${QDRANT_GRPC_PORT:6334}
+      use-tls: ${QDRANT_USE_TLS:false}
+      api-key: ${QDRANT_API_KEY:}
+      collection-name: ${QDRANT_COLLECTION_NAME:knowledge-base-chunks}
