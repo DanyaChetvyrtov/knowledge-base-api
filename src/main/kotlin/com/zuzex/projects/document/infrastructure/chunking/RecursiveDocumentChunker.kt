@@ -20,6 +20,7 @@ class RecursiveDocumentChunker(
 
     override fun chunk(document: ParsedDocument): List<DocumentChunk> {
         val text = document.text.trim()
+
         if (text.isEmpty()) {
             return emptyList()
         }
@@ -31,8 +32,7 @@ class RecursiveDocumentChunker(
                 splitRecursively(
                     text = text,
                     level = SplitLevel.PARAGRAPH,
-                    dominantLanguage = languageDetector.detect(text),
-                    isWholeDocument = true,
+                    inheritedLanguage = languageDetector.detect(text),
                 )
             }
 
@@ -56,13 +56,14 @@ class RecursiveDocumentChunker(
     private fun splitRecursively(
         text: String,
         level: SplitLevel,
-        dominantLanguage: DocumentLanguage,
-        isWholeDocument: Boolean,
+        inheritedLanguage: DocumentLanguage,
     ): List<String> {
         val trimmedText = text.trim()
+
         if (trimmedText.isEmpty()) {
             return emptyList()
         }
+
         if (fitsIntoChunk(trimmedText)) {
             return listOf(trimmedText)
         }
@@ -71,19 +72,18 @@ class RecursiveDocumentChunker(
             return splitByCharacters(trimmedText)
         }
 
-        val parts = splitAtLevel(
-            text = trimmedText,
-            level = level,
-            dominantLanguage = dominantLanguage,
-            isWholeDocument = isWholeDocument,
-        )
+        val parts =
+            splitAtLevel(
+                text = trimmedText,
+                level = level,
+                inheritedLanguage = inheritedLanguage,
+            )
 
         if (parts.size <= 1) {
             return splitRecursively(
                 text = trimmedText,
                 level = level.next(),
-                dominantLanguage = dominantLanguage,
-                isWholeDocument = isWholeDocument,
+                inheritedLanguage = inheritedLanguage,
             )
         }
 
@@ -91,15 +91,14 @@ class RecursiveDocumentChunker(
             parts = parts,
             separator = level.joinSeparator,
             nextLevel = level.next(),
-            dominantLanguage = dominantLanguage,
+            inheritedLanguage = inheritedLanguage,
         )
     }
 
     private fun splitAtLevel(
         text: String,
         level: SplitLevel,
-        dominantLanguage: DocumentLanguage,
-        isWholeDocument: Boolean,
+        inheritedLanguage: DocumentLanguage,
     ): List<String> =
         when (level) {
             SplitLevel.PARAGRAPH -> text.split(ChunkerConstants.PARAGRAPH_SEPARATOR)
@@ -107,7 +106,7 @@ class RecursiveDocumentChunker(
             SplitLevel.SENTENCE ->
                 sentenceSplitter.split(
                     text = text,
-                    language = resolveLanguage(text, dominantLanguage, isWholeDocument),
+                    language = inheritedLanguage,
                 )
             SplitLevel.WORD -> text.split(ChunkerConstants.WORD_SEPARATOR)
             SplitLevel.CHARACTER -> error("Character splitting is handled separately")
@@ -118,7 +117,7 @@ class RecursiveDocumentChunker(
         parts: List<String>,
         separator: String,
         nextLevel: SplitLevel,
-        dominantLanguage: DocumentLanguage,
+        inheritedLanguage: DocumentLanguage,
     ): List<String> {
         val chunks = mutableListOf<String>()
         var currentChunk: String? = null
@@ -131,13 +130,20 @@ class RecursiveDocumentChunker(
         parts.forEach { part ->
             if (!fitsIntoChunk(part)) {
                 flushCurrentChunk()
+
+                val fragmentLanguage =
+                    resolveFragmentLanguage(
+                        text = part,
+                        inheritedLanguage = inheritedLanguage,
+                    )
+
                 chunks +=
                     splitRecursively(
                         text = part,
                         level = nextLevel,
-                        dominantLanguage = dominantLanguage,
-                        isWholeDocument = false,
+                        inheritedLanguage = fragmentLanguage,
                     )
+
                 return@forEach
             }
 
@@ -158,13 +164,12 @@ class RecursiveDocumentChunker(
         return chunks
     }
 
-    private fun resolveLanguage(
+    private fun resolveFragmentLanguage(
         text: String,
-        dominantLanguage: DocumentLanguage,
-        isWholeDocument: Boolean,
+        inheritedLanguage: DocumentLanguage,
     ): DocumentLanguage {
-        if (isWholeDocument || text.length < ChunkerConstants.MIN_FRAGMENT_LANGUAGE_DETECTION_LENGTH) {
-            return dominantLanguage
+        if (text.length < ChunkerConstants.MIN_FRAGMENT_LANGUAGE_DETECTION_LENGTH) {
+            return inheritedLanguage
         }
 
         return languageDetector.detect(text)
@@ -194,10 +199,12 @@ class RecursiveDocumentChunker(
                 currentChunk.clear()
 
                 val singleCharacter = String(Character.toChars(codePoint))
+
                 check(fitsIntoChunk(singleCharacter)) {
                     "A single character exceeds the maximum chunk size of " +
                             "${properties.maxTokens} tokens"
                 }
+
                 currentChunk.appendCodePoint(codePoint)
             }
         }
