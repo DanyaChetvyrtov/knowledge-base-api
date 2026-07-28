@@ -1,3 +1,9 @@
 spring:
   application:
     name: projects
+
+app:
+  document:
+    chunking:
+      max-segment-size-in-characters: 2000
+      max-overlap-size-in-characters: 200
