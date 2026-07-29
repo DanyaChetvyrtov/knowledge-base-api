@@ -25,6 +25,7 @@ class DocumentIndexingServiceTest {
 
         assertEquals("document-42", chunker.metadata["documentId"])
         assertEquals("handbook.md", chunker.metadata["fileName"])
+        assertEquals("document-42", chunkIndex.documentId)
         assertEquals(chunker.chunks, chunkIndex.chunks)
         assertEquals(
             DocumentIndexingResult(
@@ -64,9 +65,14 @@ class DocumentIndexingServiceTest {
 
     private class RecordingChunkIndex : ChunkIndex {
 
+        lateinit var documentId: String
         lateinit var chunks: List<DocumentChunk>
 
-        override fun addAll(chunks: List<DocumentChunk>): List<String> {
+        override fun replace(
+            documentId: String,
+            chunks: List<DocumentChunk>,
+        ): List<String> {
+            this.documentId = documentId
             this.chunks = chunks
             return chunks.map { chunk -> "chunk-id-${chunk.index}" }
         }

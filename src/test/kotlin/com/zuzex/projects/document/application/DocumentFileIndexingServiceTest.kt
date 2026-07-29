@@ -105,7 +105,10 @@ class DocumentFileIndexingServiceTest {
 
     private class RecordingChunkIndex : ChunkIndex {
 
-        override fun addAll(chunks: List<DocumentChunk>): List<String> =
+        override fun replace(
+            documentId: String,
+            chunks: List<DocumentChunk>,
+        ): List<String> =
             chunks.map { chunk -> "chunk-id-${chunk.index}" }
     }
 }

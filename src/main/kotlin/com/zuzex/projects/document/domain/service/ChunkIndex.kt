@@ -4,5 +4,8 @@ import com.zuzex.projects.document.domain.model.DocumentChunk
 
 fun interface ChunkIndex {
 
-    fun addAll(chunks: List<DocumentChunk>): List<String>
+    fun replace(
+        documentId: String,
+        chunks: List<DocumentChunk>,
+    ): List<String>
 }

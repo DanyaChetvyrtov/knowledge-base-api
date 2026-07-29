@@ -16,6 +16,9 @@ class QdrantVectorCollectionManager(
     @Volatile
     private var initializedVectorSize: Int? = null
 
+    override fun exists(): Boolean =
+        initializedVectorSize != null || collectionExists()
+
     override fun ensureExists(vectorSize: Int) {
         require(vectorSize > 0) {
             "Vector size must be greater than zero"
@@ -39,12 +42,7 @@ class QdrantVectorCollectionManager(
             }
 
             val collectionName = properties.collectionName
-            val collectionExists = await(
-                qdrantClient.collectionExistsAsync(collectionName),
-                "check whether Qdrant collection '$collectionName' exists",
-            )
-
-            if (!collectionExists) {
+            if (!collectionExists()) {
                 val vectorParams = Collections.VectorParams.newBuilder()
                     .setSize(vectorSize.toLong())
                     .setDistance(Collections.Distance.Cosine)
@@ -58,6 +56,15 @@ class QdrantVectorCollectionManager(
 
             initializedVectorSize = vectorSize
         }
+    }
+
+    private fun collectionExists(): Boolean {
+        val collectionName = properties.collectionName
+
+        return await(
+            qdrantClient.collectionExistsAsync(collectionName),
+            "check whether Qdrant collection '$collectionName' exists",
+        )
     }
 
     private fun <T> await(

@@ -23,7 +23,10 @@ class DocumentIndexingService(
             content = content,
             metadata = metadata + (DOCUMENT_ID_METADATA_KEY to documentId),
         )
-        val chunkIds = chunkIndex.addAll(chunks)
+        val chunkIds = chunkIndex.replace(
+            documentId = documentId,
+            chunks = chunks,
+        )
 
         check(chunkIds.size == chunks.size) {
             "Chunk index returned ${chunkIds.size} IDs for ${chunks.size} chunks"
